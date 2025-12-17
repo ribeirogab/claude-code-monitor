@@ -13,6 +13,7 @@ import (
 
 	"github.com/ribeirogab/claude-code-monitor/internal/config"
 	"github.com/ribeirogab/claude-code-monitor/internal/executor"
+	"github.com/ribeirogab/claude-code-monitor/internal/launchagent"
 	"github.com/ribeirogab/claude-code-monitor/internal/scheduler"
 	"github.com/ribeirogab/claude-code-monitor/internal/updater"
 )
@@ -165,6 +166,9 @@ func onReady() {
 		intervalMenuItems[interval.seconds] = item
 	}
 
+	// Add Launch at Login option
+	mLaunchAtLogin := mSettings.AddSubMenuItemCheckbox("Launch at Login", "", appConfig.LaunchAtLogin)
+
 	systray.AddSeparator()
 
 	// Add update available menu item (hidden by default)
@@ -316,6 +320,37 @@ func onReady() {
 			}
 		}()
 	}
+
+	// Handle Launch at Login toggle
+	go func() {
+		for range mLaunchAtLogin.ClickedCh {
+			enabled := !appConfig.LaunchAtLogin
+			log.Printf("Launch at Login toggled: %v", enabled)
+
+			var err error
+			if enabled {
+				err = launchagent.Enable()
+			} else {
+				err = launchagent.Disable()
+			}
+
+			if err != nil {
+				log.Printf("Failed to %s launch at login: %v", map[bool]string{true: "enable", false: "disable"}[enabled], err)
+				continue
+			}
+
+			if enabled {
+				mLaunchAtLogin.Check()
+			} else {
+				mLaunchAtLogin.Uncheck()
+			}
+
+			appConfig.LaunchAtLogin = enabled
+			if err := config.SaveConfig(appConfig); err != nil {
+				log.Printf("Failed to save config: %v", err)
+			}
+		}
+	}()
 
 	// Wait for quit signal
 	go func() {

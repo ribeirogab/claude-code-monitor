@@ -9,12 +9,14 @@ import (
 type Config struct {
 	AutoUpdateEnabled bool `json:"auto_update_enabled"`
 	UpdateInterval    int  `json:"update_interval_seconds"`
+	LaunchAtLogin     bool `json:"launch_at_login"`
 }
 
 func DefaultConfig() *Config {
 	return &Config{
 		AutoUpdateEnabled: false,
 		UpdateInterval:    1800,
+		LaunchAtLogin:     false,
 	}
 }
 
