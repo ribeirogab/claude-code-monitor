@@ -27,6 +27,7 @@
 - **Automatic update checker** - notifies when a new version is available on GitHub
 - **Configurable auto-update** with customizable intervals (1m, 5m, 10m, 30m, 60m) or disabled
 - **Manual "Update Now" button** with visual feedback
+- **Launch at login** - optional setting to automatically start the app when you log in
 - **Settings menu** for easy configuration
 - **Smart model detection** - automatically shows Sonnet or Opus section based on your plan
 - Menubar-only app (does not appear in Dock)
